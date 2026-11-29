@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.dev/skills/competitor-research/1.0.0/schema.json",
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "project"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["suggest", "explain"] },
+        "project": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "website_url", "locale"],
+          "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string" },
+            "website_url": { "type": "string", "format": "uri" },
+            "industry": { "type": ["string", "null"] },
+            "site_profile": { "type": ["string", "null"] },
+            "market_hint": { "type": ["string", "null"] },
+            "locale": { "type": "string", "enum": ["ar", "en"] }
+          }
+        },
+        "exclude_domains": { "type": "array", "items": { "type": "string" } },
+        "report_id": { "type": "string", "format": "uuid", "description": "required when mode = explain" }
+      },
+      "if": { "properties": { "mode": { "const": "explain" } } },
+      "then": { "required": ["report_id"] }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["suggest", "explain"] },
+        "suggestions": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "domain", "why", "verified_fetch_tool_call_id"],
+            "properties": {
+              "url": { "type": "string", "format": "uri" },
+              "domain": { "type": "string" },
+              "why": { "type": "string", "maxLength": 300 },
+              "verified_fetch_tool_call_id": { "type": "string", "format": "uuid" }
+            }
+          }
+        },
+        "explanation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["behind", "ahead", "summary"],
+          "properties": {
+            "behind": { "type": "array", "items": { "type": "object", "required": ["check_key", "why_it_matters"], "properties": { "check_key": { "type": "string" }, "why_it_matters": { "type": "string", "maxLength": 300 } } } },
+            "ahead": { "type": "array", "items": { "type": "object", "required": ["check_key", "note"], "properties": { "check_key": { "type": "string" }, "note": { "type": "string", "maxLength": 300 } } } },
+            "summary": { "type": "string", "maxLength": 600 }
+          }
+        }
+      }
+    }
+  }
+}

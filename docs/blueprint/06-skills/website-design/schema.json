@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.dev/skills/website-design/1.0.0/schema.json",
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "report_id", "plan_id", "site_draft_id", "locales"],
+      "properties": {
+        "project_id": { "type": "string", "format": "uuid" },
+        "report_id": { "type": "string", "format": "uuid" },
+        "plan_id": { "type": "string", "format": "uuid" },
+        "site_draft_id": { "type": "string", "format": "uuid", "description": "row pre-created by core-api with status=generating" },
+        "locales": { "type": "array", "minItems": 1, "items": { "type": "string", "enum": ["ar", "en"] } },
+        "user_brief": { "type": ["string", "null"], "maxLength": 1000 }
+      }
+    },
+    "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "localized": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "ar": { "type": "string" }, "en": { "type": "string" } },
+      "minProperties": 1
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brand", "site", "applied_plan_item_ids"],
+      "properties": {
+        "brand": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "logo_text", "palette", "typography", "tone"],
+          "properties": {
+            "name": { "type": "string" },
+            "logo_text": { "type": "string", "maxLength": 40 },
+            "palette": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["primary", "secondary", "accent", "neutral_dark", "neutral_light"],
+              "properties": {
+                "primary": { "$ref": "#/$defs/hex" },
+                "secondary": { "$ref": "#/$defs/hex" },
+                "accent": { "$ref": "#/$defs/hex" },
+                "neutral_dark": { "$ref": "#/$defs/hex" },
+                "neutral_light": { "$ref": "#/$defs/hex" }
+              }
+            },
+            "typography": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["heading", "body"],
+              "properties": {
+                "heading": { "type": "string", "enum": ["IBM Plex Sans Arabic", "Noto Kufi Arabic", "Tajawal", "Cairo", "Inter"] },
+                "body": { "type": "string", "enum": ["IBM Plex Sans Arabic", "Noto Kufi Arabic", "Tajawal", "Cairo", "Inter"] }
+              }
+            },
+            "tone": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "maxLength": 30 } }
+          }
+        },
+        "site": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default_locale", "pages"],
+          "properties": {
+            "default_locale": { "type": "string", "enum": ["ar", "en"] },
+            "pages": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slug", "template", "sections", "seo"],
+                "properties": {
+                  "slug": { "type": "string", "pattern": "^(|[a-z0-9-]{1,60})$" },
+                  "template": { "type": "string", "enum": ["home", "services", "service_detail", "about", "contact", "faq", "blog_index"] },
+                  "sections": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["type"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["hero", "features", "services_grid", "testimonials_placeholder", "faq", "cta", "contact_form", "map_placeholder", "text"] },
+                        "heading": { "$ref": "#/$defs/localized" },
+                        "body": { "$ref": "#/$defs/localized" },
+                        "items": {
+                          "type": "array",
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "title": { "$ref": "#/$defs/localized" },
+                              "body": { "$ref": "#/$defs/localized" },
+                              "icon": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" },
+                              "href": { "type": "string", "maxLength": 200 }
+                            }
+                          }
+                        },
+                        "cta": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": { "label": { "$ref": "#/$defs/localized" }, "href": { "type": "string", "maxLength": 200 } }
+                        }
+                      }
+                    }
+                  },
+                  "seo": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["title", "description"],
+                    "properties": {
+                      "title": { "$ref": "#/$defs/localized" },
+                      "description": { "$ref": "#/$defs/localized" },
+                      "schema_org": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "applied_plan_item_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
