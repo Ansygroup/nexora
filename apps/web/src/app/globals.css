@@ -1,0 +1,18 @@
+@import "@nexora/design-system/tokens.css";
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--nx-bg); color: var(--nx-text); }
+html[lang="ar"] body { font-family: var(--nx-font-ar); }
+html[lang="en"] body { font-family: var(--nx-font-en); }
+a { color: var(--nx-brand); }
+.shell { max-width: 1120px; margin: 0 auto; padding: 16px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.top nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.card { background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius); padding: 24px; max-width: 440px; margin: 32px auto; }
+.wide { max-width: none; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-block-end: 14px; }
+.field input { width: 100%; padding: 10px 12px; border: 1px solid var(--nx-border); border-radius: 8px; font: inherit; background: var(--nx-surface); color: var(--nx-text); }
+.btn { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--nx-brand); color: var(--nx-brand-fg); font: inherit; cursor: pointer; }
+.btn[disabled] { opacity: .6; }
+.muted { color: var(--nx-muted); }
+.error { color: var(--nx-danger); margin-block-end: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }

@@ -1,0 +1,79 @@
+# Local development stack (01-repo-structure §4). Values for *_PASSWORD come from your local
+# infrastructure/compose/.env (never committed; see .env.example at repo root for the names).
+name: nexora
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nexora_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: nexora
+      NEXORA_APP_DB_PASSWORD: ${NEXORA_APP_DB_PASSWORD:?set in .env}
+      NEXORA_WORKER_DB_PASSWORD: ${NEXORA_WORKER_DB_PASSWORD:?set in .env}
+      NEXORA_ADMIN_DB_PASSWORD: ${NEXORA_ADMIN_DB_PASSWORD:?set in .env}
+    ports: ["5432:5432"]
+    volumes: ["pg:/var/lib/postgresql/data", "./initdb:/docker-entrypoint-initdb.d:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U nexora_owner -d nexora"], interval: 5s, retries: 20 }
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+  minio: # S3-compatible stand-in for Cloudflare R2 (used from Phase 1)
+    image: minio/minio
+    command: server /data --console-address :9001
+    ports: ["9000:9000", "9001:9001"]
+  mailpit: # catches outgoing email in dev (EMAIL_PROVIDER=smtp_dev)
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]
+  chromium: # PDF rendering + QA screenshots (Phase 1)
+    image: ghcr.io/browserless/chromium
+    ports: ["3001:3000"]
+    profiles: ["full"]
+  n8n: # optional, not on the MVP critical path
+    image: n8nio/n8n
+    profiles: ["automation"]
+    ports: ["5678:5678"]
+
+  # application services (profile "app": `docker compose --profile app up`)
+  core-migrate:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: infrastructure/docker/core-api.Dockerfile }
+    command: ["nexora-core", "migrate"]
+    environment:
+      DATABASE_URL_MIGRATE: postgres://nexora_owner:${POSTGRES_PASSWORD}@postgres:5432/nexora
+    depends_on: { postgres: { condition: service_healthy } }
+  core-api:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: infrastructure/docker/core-api.Dockerfile }
+    environment:
+      DATABASE_URL: postgres://nexora_app:${NEXORA_APP_DB_PASSWORD}@postgres:5432/nexora
+      DATABASE_URL_WORKER: postgres://nexora_worker:${NEXORA_WORKER_DB_PASSWORD}@postgres:5432/nexora
+      REDIS_URL: redis://redis:6379
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?set in .env}
+      EMAIL_PROVIDER: smtp_dev
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      COOKIE_SECURE: "false"
+      APP_BASE_URL: http://localhost:3000
+    ports: ["8080:8080"]
+    depends_on:
+      core-migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  agent-runtime:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: infrastructure/docker/agent-runtime.Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379
+      CORE_INTERNAL_URL: http://core-api:8080/internal/v1
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      LLM_PROVIDER_STANDARD: ${LLM_PROVIDER_STANDARD:-fake:fake-1}
+    ports: ["8090:8090"]
+    depends_on: [core-api]
+  web:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: infrastructure/docker/web.Dockerfile }
+    environment:
+      API_ORIGIN: http://core-api:8080
+    ports: ["3000:3000"]
+    depends_on: [core-api]
+volumes: { pg: {} }

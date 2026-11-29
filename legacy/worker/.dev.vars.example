@@ -1,0 +1,3 @@
+# NEXORA uses no secret values today. Optional, for email features:
+# EMAIL_FROM=alerts@your-verified-domain
+# (EMAIL is a Cloudflare send_email binding configured in wrangler.jsonc, not a secret.)

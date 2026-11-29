@@ -1,0 +1,7 @@
+name: revenue-director
+version: 1.0.0
+role: "Stub (Phase 4)."
+skills: []
+may_spawn: []
+default_budget: { max_cost_usd: 0.00, max_tool_calls: 0, timeout_seconds: 60 }
+autonomy_level: 1

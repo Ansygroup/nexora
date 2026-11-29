@@ -1,0 +1,28 @@
+{
+  "app": { "name": "NEXORA", "tagline": "One link → a smart business system" },
+  "nav": { "login": "Log in", "signup": "Sign up", "dashboard": "Dashboard", "logout": "Log out", "language": "العربية" },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "tenantName": "Business name",
+    "signupTitle": "Create your account",
+    "loginTitle": "Welcome back",
+    "submitSignup": "Create account",
+    "submitLogin": "Log in",
+    "haveAccount": "Already have an account?",
+    "noAccount": "No account yet?",
+    "passwordHint": "At least 10 characters",
+    "error": "Could not complete the request",
+    "rateLimited": "Too many attempts, try again shortly"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello {name}",
+    "tenant": "Business",
+    "role": "Role",
+    "empty": "No projects yet. Your first project starts from your website link (coming soon).",
+    "approvals": "Approvals waiting for you",
+    "noApprovals": "No pending approvals"
+  }
+}

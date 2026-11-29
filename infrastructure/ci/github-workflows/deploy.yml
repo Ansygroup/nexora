@@ -1,0 +1,48 @@
+# NX-018 (UNVERIFIED: no staging/production hosting chosen yet — hosting is an open decision).
+# On tag v*: build the 3 images -> GHCR. Staging/production deploy steps are placeholders that only
+# run once the corresponding GitHub environments + secrets exist; production needs manual approval
+# (environment protection rule). Nothing here touches the live Cloudflare worker.
+name: deploy
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: [core-api, agent-runtime, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/${{ matrix.image }}.Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/nexora-${{ matrix.image }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository_owner }}/nexora-${{ matrix.image }}:sha-${{ github.sha }}
+  staging:
+    needs: images
+    runs-on: ubuntu-latest
+    environment: staging
+    if: ${{ vars.STAGING_DEPLOY_ENABLED == 'true' }}
+    steps:
+      - run: echo "1) run 'nexora-core migrate' with the new core-api image, 2) roll out images tagged ${{ github.ref_name }} (host TBD)"
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production # requires manual approval
+    if: ${{ vars.PRODUCTION_DEPLOY_ENABLED == 'true' }}
+    steps:
+      - run: echo "migrate, then roll out ${{ github.ref_name }}; rollback = redeploy previous tag (host TBD)"

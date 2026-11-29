@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "gen": { "outputs": ["src/generated/**"] },
+    "build": { "dependsOn": ["^build", "gen"], "outputs": [".next/**", "!.next/cache/**", "dist/**"] },
+    "typecheck": { "dependsOn": ["^build", "gen"] },
+    "lint": {},
+    "test": { "dependsOn": ["^build", "gen"] }
+  }
+}

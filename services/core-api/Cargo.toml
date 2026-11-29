@@ -1,0 +1,44 @@
+[package]
+name = "nexora-core"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "nexora_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nexora-core"
+path = "src/main.rs"
+
+[dependencies]
+nexora-types = { path = "../../crates/nexora-types" }
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+time.workspace = true
+axum = { version = "0.8", features = ["macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "net", "sync"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "time", "json", "migrate", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace", "limit", "catch-panic", "request-id", "util", "cors"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+argon2 = "0.5"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+sha2 = "0.10"
+subtle = "2"
+rand = "0.8"
+base64 = "0.22"
+hex = "0.4"
+thiserror = "2"
+anyhow = "1"
+redis = { version = "0.27", default-features = false, features = ["tokio-comp", "aio", "streams", "connection-manager"] }
+futures = "0.3"
+async-trait = "0.1"
+
+[dev-dependencies]
+serde_yaml = "0.9"
+http-body-util = "0.1"

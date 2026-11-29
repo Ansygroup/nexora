@@ -1,0 +1,7 @@
+name: creative-director
+version: 1.0.0
+role: "Brand and website from one of the 7 fixed templates; builds preview, runs QA."
+skills: ["website-design@^1"]
+may_spawn: []
+default_budget: { max_cost_usd: 0.40, max_tool_calls: 60, timeout_seconds: 600 }
+autonomy_level: 2

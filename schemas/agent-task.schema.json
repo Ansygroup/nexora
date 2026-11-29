@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.dev/schemas/agent-task.schema.json",
+  "title": "AgentTask",
+  "description": "Unit of work sent to an agent. Stored in agent_runs.input. Produced by core-api (root tasks) or by the orchestrator/directors (child tasks).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "tenant_id", "correlation_id", "agent", "skill", "skill_version", "goal", "input", "budget", "autonomy_level", "created_at"],
+  "properties": {
+    "task_id": { "type": "string", "format": "uuid", "description": "= agent_runs.id" },
+    "parent_task_id": { "type": ["string", "null"], "format": "uuid" },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "correlation_id": { "type": "string", "format": "uuid", "description": "Business object driving the work, e.g. analysis_jobs.id or site_drafts.id" },
+    "agent": {
+      "type": "string",
+      "enum": ["orchestrator", "business-director", "creative-director", "growth-director", "revenue-director", "operations-director", "quality-director",
+               "research-specialist", "seo-specialist", "copywriting-specialist", "uiux-specialist", "qa-specialist"]
+    },
+    "skill": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,63}$" },
+    "skill_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "goal": { "type": "string", "maxLength": 2000, "description": "Plain-language objective for this task" },
+    "input": { "type": "object", "description": "Must validate against the skill's input schema (06-skills/<skill>/schema.json#/$defs/input)" },
+    "context_refs": {
+      "type": "array",
+      "description": "Pointers to data the agent may read through the Tool Gateway (never raw DB access)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "id"],
+        "properties": {
+          "type": { "type": "string", "enum": ["project", "analysis_job", "page_audit", "report", "plan", "site_draft"] },
+          "id": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "allowed_tools": { "type": "array", "items": { "type": "string" }, "description": "Intersection of skill.tools and tenant policy; enforced by Tool Gateway" },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_cost_usd_micros", "max_tool_calls", "deadline_at"],
+      "properties": {
+        "max_cost_usd_micros": { "type": "integer", "minimum": 0 },
+        "max_tool_calls": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "max_tokens_out": { "type": "integer", "minimum": 0 },
+        "deadline_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "autonomy_level": { "type": "integer", "enum": [1, 2], "description": "1 = may only produce drafts/data; 2 = may REQUEST approval-gated actions (never execute). Level 3 actions are never available to agents." },
+    "locale": { "type": "string", "enum": ["ar", "en"], "default": "ar" },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

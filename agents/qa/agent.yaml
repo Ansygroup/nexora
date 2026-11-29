@@ -1,0 +1,7 @@
+name: qa-specialist
+version: 1.0.0
+role: "Deterministic QA via qa.check_site."
+skills: []
+may_spawn: []
+default_budget: { max_cost_usd: 0.00, max_tool_calls: 20, timeout_seconds: 300 }
+autonomy_level: 1

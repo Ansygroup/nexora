@@ -1,0 +1,7 @@
+name: orchestrator
+version: 1.0.0
+role: "Deterministic workflow (state machine) per event topic in v1; no LLM."
+skills: []
+may_spawn: ["business-director", "growth-director", "creative-director", "quality-director", "revenue-director", "operations-director"]
+default_budget: { max_cost_usd: 1.00, max_tool_calls: 100, timeout_seconds: 900 }
+autonomy_level: 1

@@ -1,0 +1,22 @@
+:root {
+  --nx-brand: #4f46e5;
+  --nx-brand-fg: #ffffff;
+  --nx-bg: #f8fafc;
+  --nx-surface: #ffffff;
+  --nx-text: #0f172a;
+  --nx-muted: #64748b;
+  --nx-border: #e2e8f0;
+  --nx-danger: #dc2626;
+  --nx-radius: 10px;
+  --nx-font-ar: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+  --nx-font-en: Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nx-bg: #0b1020;
+    --nx-surface: #111827;
+    --nx-text: #e5e7eb;
+    --nx-muted: #9ca3af;
+    --nx-border: #1f2937;
+  }
+}

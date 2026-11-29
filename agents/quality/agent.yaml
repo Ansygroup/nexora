@@ -1,0 +1,7 @@
+name: quality-director
+version: 1.0.0
+role: "Final quality gate on site drafts."
+skills: []
+may_spawn: ["qa-specialist"]
+default_budget: { max_cost_usd: 0.05, max_tool_calls: 20, timeout_seconds: 300 }
+autonomy_level: 1

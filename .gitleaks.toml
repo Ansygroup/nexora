@@ -1,0 +1,8 @@
+# gitleaks config: default rules + allow-list for values that are deliberately fake.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "test/CI-only literals, not secrets"
+regexes = ['''ci-only-not-a-secret''', '''test-internal-token-not-a-secret''', '''k-test''']
+paths = ['''packages/api-client/src/generated/schema\.ts''', '''pnpm-lock\.yaml''', '''uv\.lock''', '''Cargo\.lock''']
