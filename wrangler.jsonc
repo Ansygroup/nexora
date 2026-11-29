@@ -1,0 +1,20 @@
+{
+  // Recreated from the live Cloudflare Worker "nexora" on 2026-11-29 (deployed version 13, 2026-11-28 22:07 UTC).
+  // src/index.js is the exact deployed bundle; deploy it as-is (no build step needed).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nexora",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "nexora.ivo.us.ci", "custom_domain": true }
+  ],
+  "triggers": { "crons": ["0 6 * * MON"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "nexora", "database_id": "8fc9343d-1be9-4da4-bd6d-0b9ede7f1350" }
+  ]
+  // NOT bound on live (code supports it; email features report "not configured" until added):
+  // "send_email": [ { "name": "EMAIL" } ],
+  // "vars": { "EMAIL_FROM": "alerts@<your-verified-domain>" }
+}
