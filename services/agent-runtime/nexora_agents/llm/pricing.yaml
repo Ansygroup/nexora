@@ -1,0 +1,7 @@
+# Per-model prices in USD per 1M tokens -> cost_usd_micros (05 §5/§6).
+# The AI provider is an OPEN DECISION: add the chosen vendor's models here when it is picked.
+# Unknown models cost 0 and log a warning (budgets still cap tool calls and deadlines).
+models:
+  fake-1: { input_per_m: 0.0, output_per_m: 0.0 }
+  # example entry for an OpenAI-compatible model (fill in real prices when a vendor is chosen):
+  # <model-name>: { input_per_m: 0.00, output_per_m: 0.00 }

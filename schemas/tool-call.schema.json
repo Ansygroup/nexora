@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.dev/schemas/tool-call.schema.json",
+  "title": "ToolCall",
+  "description": "Request from agent-runtime to core-api Tool Gateway: POST /internal/v1/tool-calls. Response is ToolCallResult ($defs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["agent_run_id", "tool", "args"],
+  "properties": {
+    "agent_run_id": { "type": "string", "format": "uuid" },
+    "tool": {
+      "type": "string",
+      "enum": [
+        "web.fetch_page",
+        "web.fetch_robots_sitemap",
+        "audit.analyze_page",
+        "audit.compare",
+        "data.read",
+        "report.save",
+        "plan.save",
+        "site.save_draft",
+        "site.build_preview",
+        "qa.check_site",
+        "approval.request",
+        "llm.complete"
+      ]
+    },
+    "args": { "type": "object" },
+    "idempotency_key": { "type": "string", "maxLength": 128 }
+  },
+  "$defs": {
+    "ToolCallResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_call_id", "status"],
+      "properties": {
+        "tool_call_id": { "type": "string", "format": "uuid" },
+        "status": { "type": "string", "enum": ["ok", "denied", "error", "needs_approval"] },
+        "result": {},
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "enum": ["not_allowed", "budget_exceeded", "invalid_args", "ssrf_blocked", "upstream_error", "timeout", "rate_limited", "internal"] },
+            "message": { "type": "string" },
+            "retryable": { "type": "boolean" }
+          }
+        },
+        "budget_remaining": {
+          "type": "object",
+          "properties": {
+            "cost_usd_micros": { "type": "integer" },
+            "tool_calls": { "type": "integer" }
+          }
+        }
+      }
+    }
+  }
+}

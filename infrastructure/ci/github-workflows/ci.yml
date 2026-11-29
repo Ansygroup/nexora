@@ -1,0 +1,110 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nexora_owner
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nexora_owner" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      NEXORA_TEST_DATABASE_URL: postgres://nexora_owner:ci-only-not-a-secret@127.0.0.1:5432/postgres
+      NEXORA_TEST_REDIS_URL: redis://127.0.0.1:6379
+      # tests connect as nexora_app / nexora_worker; roles get this password in CI only
+      NEXORA_TEST_ROLE_PASSWORD: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "clippy, rustfmt" }
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace -- --test-threads=4
+      - name: migrations apply twice on a fresh database
+        run: |
+          psql "postgres://nexora_owner:ci-only-not-a-secret@127.0.0.1:5432/postgres" -c "CREATE DATABASE nexora_ci"
+          psql "postgres://nexora_owner:ci-only-not-a-secret@127.0.0.1:5432/nexora_ci" -v ON_ERROR_STOP=1 -f infrastructure/compose/initdb/00_roles.sql
+          export DATABASE_URL_MIGRATE=postgres://nexora_owner:ci-only-not-a-secret@127.0.0.1:5432/nexora_ci
+          cargo run -q -p nexora-core -- migrate
+          cargo run -q -p nexora-core -- migrate
+
+  openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run --with openapi-spec-validator openapi-spec-validator docs/blueprint/openapi.yaml
+      - run: cargo run -q -p nexora-core -- routes > routes.txt
+      - run: uv run python scripts/check-openapi-routes.py routes.txt
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: generated api-client is up to date
+        run: pnpm --filter @nexora/api-client gen && git diff --exit-code packages/api-client/src/generated
+
+  python:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      NEXORA_TEST_REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check services/agent-runtime
+      - run: uv run ruff format --check services/agent-runtime
+      - run: uv run --package nexora-agents pytest services/agent-runtime
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      - run: pnpm -r --if-present test
+      - run: pnpm --filter web build
+        env: { NEXT_TELEMETRY_DISABLED: "1" }
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-audit --locked && cargo audit
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pnpm install --frozen-lockfile && pnpm audit --prod --audit-level high

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.dev/skills/technical-seo/1.0.0/schema.json",
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "report_id", "horizon_days", "locale"],
+      "properties": {
+        "project_id": { "type": "string", "format": "uuid" },
+        "report_id": { "type": "string", "format": "uuid" },
+        "horizon_days": { "type": "integer", "enum": [30, 60, 90] },
+        "locale": { "type": "string", "enum": ["ar", "en"] }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "items"],
+      "properties": {
+        "summary": { "type": "string", "maxLength": 800 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 15,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["area", "title", "description", "priority", "effort", "expected_impact", "horizon_day", "automatable", "evidence"],
+            "properties": {
+              "area": { "type": "string", "enum": ["technical_seo", "content", "conversion", "brand", "website", "local", "measurement", "competitive"] },
+              "title": { "type": "string", "maxLength": 120 },
+              "description": { "type": "string", "maxLength": 1000 },
+              "priority": { "type": "string", "enum": ["p0", "p1", "p2"] },
+              "effort": { "type": "string", "enum": ["s", "m", "l"] },
+              "expected_impact": { "type": "string", "enum": ["low", "medium", "high"] },
+              "horizon_day": { "type": "integer", "enum": [30, 60, 90] },
+              "automatable": { "type": "boolean" },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["page_audit_id", "check_key", "observed"],
+                  "properties": {
+                    "page_audit_id": { "type": "string", "format": "uuid" },
+                    "check_key": { "type": "string" },
+                    "observed": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

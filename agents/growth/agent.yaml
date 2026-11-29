@@ -1,0 +1,7 @@
+name: growth-director
+version: 1.0.0
+role: "Growth: delegates SEO planning."
+skills: []
+may_spawn: ["seo-specialist"]
+default_budget: { max_cost_usd: 0.25, max_tool_calls: 30, timeout_seconds: 300 }
+autonomy_level: 1

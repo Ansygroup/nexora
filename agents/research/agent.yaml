@@ -1,0 +1,7 @@
+name: research-specialist
+version: 1.0.0
+role: "Competitor research (suggest / explain) from measured audits."
+skills: ["competitor-research@^1"]
+may_spawn: []
+default_budget: { max_cost_usd: 0.15, max_tool_calls: 30, timeout_seconds: 180 }
+autonomy_level: 1

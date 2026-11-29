@@ -1,0 +1,7 @@
+name: seo-specialist
+version: 1.0.0
+role: "Technical SEO plan from audit evidence."
+skills: ["technical-seo@^1"]
+may_spawn: []
+default_budget: { max_cost_usd: 0.20, max_tool_calls: 30, timeout_seconds: 300 }
+autonomy_level: 1

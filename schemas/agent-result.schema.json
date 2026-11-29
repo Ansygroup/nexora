@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.dev/schemas/agent-result.schema.json",
+  "title": "AgentResult",
+  "description": "What an agent returns for one AgentTask. Stored in agent_runs.output. core-api validates `output` against the skill's output schema before persisting any business data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "status", "skill", "skill_version", "usage"],
+  "properties": {
+    "task_id": { "type": "string", "format": "uuid" },
+    "status": { "type": "string", "enum": ["succeeded", "failed", "needs_approval", "budget_exceeded", "cancelled"] },
+    "skill": { "type": "string" },
+    "skill_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "output": { "type": ["object", "null"], "description": "Validates against 06-skills/<skill>/schema.json#/$defs/output when status = succeeded" },
+    "evidence": {
+      "type": "array",
+      "description": "Every claim in output that comes from measurement must cite evidence here",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["page_audit", "tool_call", "url", "user_input"] },
+          "ref": { "type": "string" },
+          "note": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "approval_requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "subject_type", "subject_id", "reason"],
+        "properties": {
+          "action": { "type": "string", "enum": ["publish_site", "send_campaign", "publish_content", "change_brand", "launch_ads", "edit_production"] },
+          "subject_type": { "type": "string", "enum": ["site_draft", "plan", "content", "campaign"] },
+          "subject_id": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string", "maxLength": 1000 },
+          "impact": { "type": "object" }
+        }
+      }
+    },
+    "child_tasks": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+    "warnings": { "type": "array", "items": { "type": "string", "maxLength": 500 } },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "enum": ["invalid_input", "tool_denied", "tool_failed", "model_error", "schema_violation", "timeout", "budget_exceeded", "internal"] },
+        "message": { "type": "string", "maxLength": 2000 },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokens_in", "tokens_out", "cost_usd_micros", "tool_calls", "duration_ms"],
+      "properties": {
+        "model_provider": { "type": "string" },
+        "model": { "type": "string" },
+        "tokens_in": { "type": "integer", "minimum": 0 },
+        "tokens_out": { "type": "integer", "minimum": 0 },
+        "cost_usd_micros": { "type": "integer", "minimum": 0 },
+        "tool_calls": { "type": "integer", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

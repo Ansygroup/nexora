@@ -1,0 +1,7 @@
+name: business-director
+version: 1.0.0
+role: "Understands the client's business from measured evidence."
+skills: ["business-intelligence@^1"]
+may_spawn: ["research-specialist"]
+default_budget: { max_cost_usd: 0.25, max_tool_calls: 30, timeout_seconds: 180 }
+autonomy_level: 1

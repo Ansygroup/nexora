@@ -1,0 +1,28 @@
+{
+  "app": { "name": "نيكسورا", "tagline": "رابط واحد ← نظام عمل ذكي" },
+  "nav": { "login": "تسجيل الدخول", "signup": "إنشاء حساب", "dashboard": "لوحة التحكم", "logout": "تسجيل الخروج", "language": "English" },
+  "auth": {
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "name": "الاسم",
+    "tenantName": "اسم النشاط التجاري",
+    "signupTitle": "أنشئ حسابك",
+    "loginTitle": "مرحباً بعودتك",
+    "submitSignup": "إنشاء الحساب",
+    "submitLogin": "دخول",
+    "haveAccount": "عندك حساب؟",
+    "noAccount": "ما عندك حساب؟",
+    "passwordHint": "١٠ أحرف على الأقل",
+    "error": "تعذر إكمال الطلب",
+    "rateLimited": "محاولات كثيرة، حاول بعد قليل"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "welcome": "أهلاً {name}",
+    "tenant": "النشاط",
+    "role": "الصلاحية",
+    "empty": "لا توجد مشاريع بعد. أول مشروع يبدأ برابط موقعك (قريباً).",
+    "approvals": "موافقات بانتظارك",
+    "noApprovals": "لا توجد موافقات معلقة"
+  }
+}
