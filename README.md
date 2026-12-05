@@ -1,3 +1,9 @@
+> **Published bundle, not source.** `src/index.js` is the built Worker bundle that Cloudflare served as version #64 (`3311dffe`), deployed 2026-12-05 15:19 UTC, read from the Workers API (1,697,148 bytes, sha256 `68e8ae186f6b83a8353ccb5ebdb273020419fcc7a02f0b46c44210c06c1a72fb`).
+>
+> **The authored source of the engine is not in this repo.** This bundle is the only copy of the current code, and any change is made on it directly. `source/` is an older reconstruction from 2026-11-29 and does not match it.
+>
+> **حزمة منشورة مش كود مصدر.** المصدر الحقيقي للمحرك مش موجود في الريبو. البندل ده هو النسخة الوحيدة، وأي تعديل بيتعمل عليه مباشرة.
+
 # NEXORA
 
 **عربي:** NEXORA موقع عربي ("اعرف موقعك. حدد خطوتك.") يعمل كـ Cloudflare Worker مع قاعدة بيانات D1. يفحص المواقع ويقارنها بالمنافسين ويطلع تقارير (HTML/PDF)، مع حسابات مستخدمين، ومراقبة أسبوعية، وحدود استخدام.
