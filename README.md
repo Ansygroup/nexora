@@ -7,10 +7,11 @@
 This repo was synced from the live deployment on 2026-11-29 (version 13, deployed 2026-11-28 22:07 UTC). Before this, the code existed only in Cloudflare.
 
 ## Layout
-- `src/index.js` + `src/index.js.map` — the **exact deployed bundle** and its source map. This is what runs live.
+- `src/index.js` — the **exact deployed bundle**. This is what runs live. (No source map: it was removed because it no longer matched.)
+- **Source of truth / المصدر الحقيقي:** `src/index.js` is the real source and matches what runs live; `source/` is an older build reconstructed from the previous source map — do not build on it. `src/index.js` هو المصدر الحقيقي والمطابق للنسخة الشغّالة، و`source/` بناء أقدم من الـsource map القديم.
 - `source/` — original source files **reconstructed from the source map** (`sourcesContent`): `worker/src/*`, `packages/site-audit`, `packages/report`. Third-party code (`arabic-persian-reshaper`, `bidi-js`) was left out; install from npm if you rebuild. The original `package.json`/build script were not in the deploy, so versions and the bundler command are unknown.
 - `schema.sql` — D1 schema (13 tables, 13 indexes), structure only, no data.
-- `wrangler.jsonc` — config matching live: D1 binding `DB` → `nexora`, cron `0 6 * * MON` (Mondays 06:00 UTC), custom domain `nexora.ivo.us.ci`, workers.dev off.
+- `wrangler.jsonc` — config matching live: D1 binding `DB` → `nexora`, cron `0 6 * * MON` (Mondays 06:00 UTC), custom domain `nexora.chatora.us.ci`, workers.dev off.
 
 ## Deploy
 ```bash
