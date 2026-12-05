@@ -1,4 +1,4 @@
-> **Published bundle, not source.** `src/index.js` is the built Worker bundle that Cloudflare served as version #64 (`3311dffe`), deployed 2026-12-05 15:19 UTC, read from the Workers API (1,697,148 bytes, sha256 `68e8ae186f6b83a8353ccb5ebdb273020419fcc7a02f0b46c44210c06c1a72fb`).
+> **Published bundle, not source.** `src/index.js` is the built Worker bundle that Cloudflare serves as version #65, deployed 2026-12-05 17:14 UTC (per the deploy report). It is #64 (`3311dffe`) with one patch applied directly to the bundle: a neutral "could not confirm this is a law firm" note, and the duplicated tap-to-call line removed from Measured findings. File size 1,698,892 bytes, sha256 `8c9953eccf7beed9149184d8e131fc83fd048f0e098469f883a65ef8d113c3a7`. The previous commit holds #64 unchanged.
 >
 > **The authored source of the engine is not in this repo.** This bundle is the only copy of the current code, and any change is made on it directly. `source/` is an older reconstruction from 2026-11-29 and does not match it.
 >
